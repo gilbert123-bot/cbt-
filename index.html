@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MIT App Inventor Quiz</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #333;
+    }
+    .quiz-container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+    }
+    .question {
+      font-size: 1.5em;
+      margin-bottom: 20px;
+      font-weight: bold;
+      color: #444;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .option {
+      padding: 15px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: #f9f9f9;
+      font-size: 1.1em;
+    }
+    .option:hover {
+      background: #6a11cb;
+      color: #fff;
+      border-color: #6a11cb;
+      transform: scale(1.02);
+    }
+    .next-button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 20px;
+      background: #2575fc;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.2em;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .next-button:hover {
+      background: #6a11cb;
+    }
+    .timer {
+      font-size: 1.5em;
+      margin-bottom: 20px;
+      color: #ff4757;
+      font-weight: bold;
+    }
+    .score {
+      font-size: 2em;
+      margin-top: 20px;
+      color: #2ed573;
+    }
+    .result {
+      text-align: left;
+      margin-top: 20px;
+      max-height: 300px; /* Limit height and make scrollable */
+      overflow-y: auto; /* Add scrollbar if content overflows */
+      padding-right: 10px; /* Add space for scrollbar */
+    }
+    .result-item {
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f1f2f6;
+    }
+    .correct {
+      color: #2ed573;
+    }
+    .incorrect {
+      color: #ff4757;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 600px) {
+      .quiz-container {
+        padding: 20px;
+      }
+      .question {
+        font-size: 1.2em;
+      }
+      .option {
+        font-size: 1em;
+      }
+      .next-button {
+        font-size: 1em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div id="timer" class="timer">Time Left: 60s</div>
+    <div id="question-container" class="question-container">
+      <div id="question" class="question"></div>
+      <div id="options" class="options"></div>
+      <button id="next-button" class="next-button">Next</button>
+    </div>
+    <div id="result-container" class="result-container" style="display: none;">
+      <div id="score" class="score"></div>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+  { question: "What is MIT App Inventor used for?", options: ["Game Development", "Mobile App Development", "Web Development", "Data Analysis"], answer: "Mobile App Development" },
+  { question: "Which programming language is used in MIT App Inventor?", options: ["Python", "JavaScript", "Block-based", "Java"], answer: "Block-based" },
+  { question: "What is the name of the visual programming interface in MIT App Inventor?", options: ["Designer", "Blocks Editor", "Code Viewer", "Layout Editor"], answer: "Blocks Editor" },
+  { question: "Which component is used to display text in MIT App Inventor?", options: ["Label", "Button", "TextBox", "Image"], answer: "Label" },
+  { question: "What is the purpose of the 'Canvas' component?", options: ["Draw shapes", "Play audio", "Display images", "Capture video"], answer: "Draw shapes" },
+  { question: "What is the file extension for MIT App Inventor projects?", options: [".aia", ".apk", ".zip", ".txt"], answer: ".aia" },
+  { question: "Which component is used to capture photos in MIT App Inventor?", options: ["Camera", "ImagePicker", "Canvas", "VideoPlayer"], answer: "Camera" },
+  { question: "What does the 'TinyDB' component do?", options: ["Stores data locally", "Connects to a database", "Displays images", "Plays sounds"], answer: "Stores data locally" },
+  { question: "Which block is used to repeat actions in MIT App Inventor?", options: ["If-Else", "For Each", "While", "Repeat"], answer: "Repeat" },
+  { question: "What is the purpose of the 'AccelerometerSensor' component?", options: ["Detect light", "Detect motion", "Detect sound", "Detect temperature"], answer: "Detect motion" },
+  { question: "Which component is used to play audio files?", options: ["Sound", "Player", "AudioPlayer", "Media"], answer: "Player" },
+  { question: "What does the 'ListPicker' component do?", options: ["Displays a list of items", "Creates a list", "Sorts a list", "Deletes a list"], answer: "Displays a list of items" },
+  { question: "Which block is used to check conditions in MIT App Inventor?", options: ["If", "Repeat", "While", "For Each"], answer: "If" },
+  { question: "What is the purpose of the 'WebViewer' component?", options: ["Display web pages", "Play videos", "Capture images", "Store data"], answer: "Display web pages" },
+  { question: "Which component is used to send SMS messages?", options: ["Texting", "SMS", "Message", "Call"], answer: "Texting" },
+  { question: "What does the 'Clock' component do?", options: ["Measures time", "Displays time", "Sets alarms", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect device orientation?", options: ["OrientationSensor", "AccelerometerSensor", "Gyroscope", "Compass"], answer: "OrientationSensor" },
+  { question: "What is the purpose of the 'Notifier' component?", options: ["Display alerts", "Play sounds", "Store data", "Capture images"], answer: "Display alerts" },
+  { question: "Which component is used to record audio?", options: ["SoundRecorder", "AudioRecorder", "Microphone", "VoiceRecorder"], answer: "SoundRecorder" },
+  { question: "What does the 'File' component do?", options: ["Read and write files", "Delete files", "Rename files", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect shaking of the device?", options: ["AccelerometerSensor", "ShakeSensor", "MotionSensor", "Gyroscope"], answer: "AccelerometerSensor" },
+  { question: "What is the purpose of the 'SpeechRecognizer' component?", options: ["Convert speech to text", "Convert text to speech", "Play audio", "Record audio"], answer: "Convert speech to text" },
+  { question: "Which component is used to display a map?", options: ["Map", "WebViewer", "GoogleMap", "MapViewer"], answer: "Map" },
+  { question: "What does the 'BluetoothClient' component do?", options: ["Connect to Bluetooth devices", "Send data via Bluetooth", "Receive data via Bluetooth", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect light levels?", options: ["LightSensor", "AmbientSensor", "BrightnessSensor", "LuxSensor"], answer: "LightSensor" },
+  { question: "What is the purpose of the 'TextToSpeech' component?", options: ["Convert text to speech", "Convert speech to text", "Play audio", "Record audio"], answer: "Convert text to speech" },
+  { question: "Which component is used to detect proximity?", options: ["ProximitySensor", "DistanceSensor", "NearSensor", "RangeSensor"], answer: "ProximitySensor" },
+  { question: "What does the 'FusiontablesControl' component do?", options: ["Access Google Fusion Tables", "Store data locally", "Display maps", "Send emails"], answer: "Access Google Fusion Tables" },
+  { question: "Which component is used to send emails?", options: ["Email", "Gmail", "Mail", "Message"], answer: "Email" },
+  { question: "What is the purpose of the 'ActivityStarter' component?", options: ["Start other apps", "Start activities within the app", "Send data to other apps", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect temperature?", options: ["TemperatureSensor", "Thermometer", "HeatSensor", "AmbientSensor"], answer: "TemperatureSensor" },
+  { question: "What does the 'Twitter' component do?", options: ["Send tweets", "Read tweets", "Follow users", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect sound levels?", options: ["SoundSensor", "Microphone", "AudioSensor", "VolumeSensor"], answer: "SoundSensor" },
+  { question: "What is the purpose of the 'BarcodeScanner' component?", options: ["Scan barcodes", "Generate barcodes", "Read QR codes", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect magnetic fields?", options: ["MagneticSensor", "Compass", "Magnetometer", "FieldSensor"], answer: "Magnetometer" },
+  { question: "What does the 'Web' component do?", options: ["Send HTTP requests", "Receive HTTP responses", "Access web APIs", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect pressure?", options: ["PressureSensor", "Barometer", "ForceSensor", "WeightSensor"], answer: "PressureSensor" },
+  { question: "What is the purpose of the 'GameClient' component?", options: ["Create multiplayer games", "Store game data", "Display game scores", "All of the above"], answer: "Create multiplayer games" },
+  { question: "Which component is used to detect humidity?", options: ["HumiditySensor", "MoistureSensor", "WetnessSensor", "DampnessSensor"], answer: "HumiditySensor" },
+  { question: "What does the 'Pedometer' component do?", options: ["Count steps", "Measure distance", "Calculate calories burned", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect heart rate?", options: ["HeartRateSensor", "PulseSensor", "HealthSensor", "VitalSensor"], answer: "HeartRateSensor" },
+  { question: "What is the purpose of the 'Sharing' component?", options: ["Share content with other apps", "Store shared data", "Send emails", "All of the above"], answer: "Share content with other apps" },
+  { question: "Which component is used to detect UV light?", options: ["UVSensor", "LightSensor", "SunSensor", "RadiationSensor"], answer: "UVSensor" },
+  { question: "What does the 'YandexTranslate' component do?", options: ["Translate text", "Detect language", "Convert speech to text", "All of the above"], answer: "Translate text" },
+  { question: "Which component is used to detect altitude?", options: ["AltitudeSensor", "HeightSensor", "Barometer", "ElevationSensor"], answer: "AltitudeSensor" },
+  { question: "What is the purpose of the 'ImageSprite' component?", options: ["Create animated objects", "Display images", "Capture images", "All of the above"], answer: "Create animated objects" },
+  { question: "Which component is used to detect rotation?", options: ["Gyroscope", "RotationSensor", "OrientationSensor", "SpinSensor"], answer: "Gyroscope" },
+  { question: "What does the 'FirebaseDB' component do?", options: ["Store data in the cloud", "Sync data in real-time", "Access Firebase services", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect gestures?", options: ["GestureDetector", "TouchSensor", "MotionSensor", "SwipeSensor"], answer: "GestureDetector" },
+  { question: "What is the purpose of the 'VideoPlayer' component?", options: ["Play videos", "Record videos", "Capture videos", "All of the above"], answer: "Play videos" },
+  { question: "Which component is used to detect NFC tags?", options: ["NFCSensor", "NFCReader", "NFC", "TagReader"], answer: "NFC" },
+  { question: "What does the 'CloudDB' component do?", options: ["Store data in the cloud", "Sync data in real-time", "Access cloud services", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect fingerprints?", options: ["FingerprintSensor", "BiometricSensor", "TouchID", "SecuritySensor"], answer: "FingerprintSensor" },
+  { question: "What is the purpose of the 'Spinner' component?", options: ["Display a dropdown list", "Create animations", "Display images", "All of the above"], answer: "Display a dropdown list" },
+  { question: "Which component is used to detect air pressure?", options: ["Barometer", "PressureSensor", "AirSensor", "AtmosphereSensor"], answer: "Barometer" },
+  { question: "What does the 'ImagePicker' component do?", options: ["Select images from the gallery", "Capture images", "Display images", "All of the above"], answer: "Select images from the gallery" },
+  { question: "Which component is used to detect device location?", options: ["LocationSensor", "GPS", "Map", "Compass"], answer: "LocationSensor" },
+  { question: "What is the purpose of the 'Slider' component?", options: ["Adjust values", "Display values", "Create animations", "All of the above"], answer: "Adjust values" },
+  { question: "Which component is used to detect battery level?", options: ["BatterySensor", "PowerSensor", "EnergySensor", "ChargeSensor"], answer: "BatterySensor" },
+  { question: "What does the 'WebViewer' component do?", options: ["Display web pages", "Play videos", "Capture images", "Store data"], answer: "Display web pages" },
+  { question: "Which component is used to detect device tilt?", options: ["OrientationSensor", "TiltSensor", "Gyroscope", "AccelerometerSensor"], answer: "OrientationSensor" },
+  { question: "What is the purpose of the 'CheckBox' component?", options: ["Allow user selection", "Display text", "Create animations", "All of the above"], answer: "Allow user selection" },
+  { question: "Which component is used to detect device rotation?", options: ["Gyroscope", "RotationSensor", "OrientationSensor", "SpinSensor"], answer: "Gyroscope" },
+  { question: "What does the 'DatePicker' component do?", options: ["Select dates", "Display dates", "Calculate dates", "All of the above"], answer: "Select dates" },
+  { question: "Which component is used to detect device shaking?", options: ["AccelerometerSensor", "ShakeSensor", "MotionSensor", "Gyroscope"], answer: "AccelerometerSensor" },
+  { question: "What is the purpose of the 'TimePicker' component?", options: ["Select time", "Display time", "Calculate time", "All of the above"], answer: "Select time" },
+  { question: "Which component is used to detect device movement?", options: ["AccelerometerSensor", "MotionSensor", "Gyroscope", "OrientationSensor"], answer: "AccelerometerSensor" },
+  { question: "What does the 'ListPicker' component do?", options: ["Display a list of items", "Create a list", "Sort a list", "Delete a list"], answer: "Display a list of items" },
+  { question: "Which component is used to detect device orientation?", options: ["OrientationSensor", "AccelerometerSensor", "Gyroscope", "Compass"], answer: "OrientationSensor" },
+  { question: "What is the purpose of the 'Web' component?", options: ["Send HTTP requests", "Receive HTTP responses", "Access web APIs", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect device light levels?", options: ["LightSensor", "AmbientSensor", "BrightnessSensor", "LuxSensor"], answer: "LightSensor" },
+  { question: "What does the 'TextToSpeech' component do?", options: ["Convert text to speech", "Convert speech to text", "Play audio", "Record audio"], answer: "Convert text to speech" },
+  { question: "Which component is used to detect device proximity?", options: ["ProximitySensor", "DistanceSensor", "NearSensor", "RangeSensor"], answer: "ProximitySensor" },
+  { question: "What is the purpose of the 'FusiontablesControl' component?", options: ["Access Google Fusion Tables", "Store data locally", "Display maps", "Send emails"], answer: "Access Google Fusion Tables" },
+  { question: "Which component is used to send emails?", options: ["Email", "Gmail", "Mail", "Message"], answer: "Email" },
+  { question: "What does the 'ActivityStarter' component do?", options: ["Start other apps", "Start activities within the app", "Send data to other apps", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect device temperature?", options: ["TemperatureSensor", "Thermometer", "HeatSensor", "AmbientSensor"], answer: "TemperatureSensor" },
+  { question: "What is the purpose of the 'Twitter' component?", options: ["Send tweets", "Read tweets", "Follow users", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect device sound levels?", options: ["SoundSensor", "Microphone", "AudioSensor", "VolumeSensor"], answer: "SoundSensor" },
+  { question: "What does the 'BarcodeScanner' component do?", options: ["Scan barcodes", "Generate barcodes", "Read QR codes", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect device magnetic fields?", options: ["MagneticSensor", "Compass", "Magnetometer", "FieldSensor"], answer: "Magnetometer" },
+  { question: "What is the purpose of the 'Web' component?", options: ["Send HTTP requests", "Receive HTTP responses", "Access web APIs", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect device pressure?", options: ["PressureSensor", "Barometer", "ForceSensor", "WeightSensor"], answer: "PressureSensor" },
+  { question: "What does the 'GameClient' component do?", options: ["Create multiplayer games", "Store game data", "Display game scores", "All of the above"], answer: "Create multiplayer games" },
+  { question: "Which component is used to detect device humidity?", options: ["HumiditySensor", "MoistureSensor", "WetnessSensor", "DampnessSensor"], answer: "HumiditySensor" },
+  { question: "What is the purpose of the 'Pedometer' component?", options: ["Count steps", "Measure distance", "Calculate calories burned", "All of the above"], answer: "All of the above" },
+  { question: "Which component is used to detect device heart rate?", options: ["HeartRateSensor", "PulseSensor", "HealthSensor", "VitalSensor"], answer: "HeartRateSensor" },
+  { question: "What does the 'Sharing' component do?", options: ["Share content with other apps", "Store shared data", "Send emails", "All of the above"], answer: "Share content with other apps" },
+  { question: "Which component is used to detect device UV light?", options: ["UVSensor", "LightSensor", "SunSensor", "RadiationSensor"], answer: "UVSensor" },
+  { question: "What is the purpose of the 'YandexTranslate' component?", options: ["Translate text", "Detect language", "Convert speech to text", "All of the above"], answer: "Translate text" },
+  { question: "Which component is used to detect device altitude?", options: ["AltitudeSensor", "HeightSensor", "Barometer", "ElevationSensor"], answer: "AltitudeSensor" },
+  { question: "What does the 'ImageSprite' component do?", options: ["Create animated objects", "Display images", "Capture images", "All of the above"], answer: "Create animated objects" },
+  
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = 60;
+    let timer;
+    const selectedQuestions = getRandomQuestions(questions, 10);
+    const userAnswers = []; // Store user's answers
+
+    const timerElement = document.getElementById('timer');
+    const questionElement = document.getElementById('question');
+    const optionsElement = document.getElementById('options');
+    const nextButton = document.getElementById('next-button');
+    const resultContainer = document.getElementById('result-container');
+    const scoreElement = document.getElementById('score');
+    const resultElement = document.getElementById('result');
+
+    function getRandomQuestions(questions, count) {
+      const shuffled = questions.sort(() => 0.5 - Math.random());
+      return shuffled.slice(0, count);
+    }
+
+    function displayQuestion() {
+      const question = selectedQuestions[currentQuestionIndex];
+      questionElement.textContent = question.question;
+      optionsElement.innerHTML = '';
+      question.options.forEach(option => {
+        const button = document.createElement('div');
+        button.textContent = option;
+        button.classList.add('option');
+        button.addEventListener('click', () => selectAnswer(option, question.answer));
+        optionsElement.appendChild(button);
+      });
+    }
+
+    function selectAnswer(selected, correct) {
+      const options = document.querySelectorAll('.option');
+      options.forEach(option => {
+        option.style.pointerEvents = 'none'; // Disable further clicks
+        if (option.textContent === correct) {
+          option.style.backgroundColor = '#2ed573'; // Green for correct
+        } else if (option.textContent === selected) {
+          option.style.backgroundColor = '#ff4757'; // Red for incorrect
+        }
+      });
+      if (selected === correct) {
+        score++;
+      }
+      userAnswers.push({ question: selectedQuestions[currentQuestionIndex].question, selected, correct });
+      nextButton.style.display = 'block'; // Show Next button
+    }
+
+    function endQuiz() {
+      clearInterval(timer);
+      questionElement.style.display = 'none';
+      optionsElement.style.display = 'none';
+      nextButton.style.display = 'none';
+      resultContainer.style.display = 'block';
+      scoreElement.textContent = `Your Score: ${score}/${userAnswers.length}`;
+      resultElement.innerHTML = userAnswers.map((answer, index) => `
+        <div class="result-item">
+          <strong>Question ${index + 1}:</strong> ${answer.question}<br>
+          <span class="${answer.selected === answer.correct ? 'correct' : 'incorrect'}">Your Answer: ${answer.selected}</span><br>
+          <span class="correct">Correct Answer: ${answer.correct}</span>
+        </div>
+      `).join('');
+    }
+
+    function startTimer() {
+      timer = setInterval(() => {
+        timeLeft--;
+        timerElement.textContent = `Time Left: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          endQuiz();
+        }
+      }, 1000);
+    }
+
+    nextButton.addEventListener('click', () => {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < selectedQuestions.length) {
+        displayQuestion();
+        nextButton.style.display = 'none'; // Hide Next button
+      } else {
+        endQuiz();
+      }
+    });
+
+    displayQuestion();
+    startTimer();
+  </script>
+</body>
+</html>
